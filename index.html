@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<title>Customer Satisfaction - Masterpiece Crochet</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; height: 100%; width: 100%;
+    overflow: hidden; user-select: none;
+    font-family: 'Segoe UI', 'Sukhumvit Set', 'Prompt', sans-serif;
+  }
+  body {
+    background: linear-gradient(135deg, #4B1E78 0%, #6E2EAA 45%, #B83B9E 100%);
+    color: #fff;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 24px 20px; position: relative;
+  }
+  /* Top bar */
+  .top-bar {
+    width: 100%; display: flex; justify-content: space-between; align-items: center;
+    padding: 0 8px; margin-bottom: 8px;
+  }
+  .admin-tag {
+    font-size: 14px; opacity: 0.85; letter-spacing: 0.5px;
+  }
+  .brand {
+    font-size: 18px; font-weight: 700; letter-spacing: 1px;
+    background: rgba(255,255,255,0.12); padding: 6px 14px;
+    border-radius: 20px; backdrop-filter: blur(6px);
+    cursor: pointer; user-select: none;
+  }
+  /* Header */
+  .header {
+    text-align: center; margin-top: 30px; margin-bottom: 30px;
+  }
+  .greeting {
+    font-size: 44px; font-weight: 300; color: #6FE0FF;
+    margin: 0 0 12px 0; text-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+  .prompt {
+    font-size: 30px; font-weight: 400; color: #fff; margin: 0;
+  }
+  .prompt .highlight { color: #6FE0FF; font-weight: 600; }
+
+  /* Sale Admin selector */
+  .selector-box {
+    margin: 18px 0 28px 0;
+    background: rgba(255,255,255,0.95);
+    border-radius: 14px;
+    padding: 14px 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    display: flex; align-items: center; gap: 14px;
+    min-width: 360px;
+  }
+  .selector-box label {
+    color: #4B1E78; font-weight: 600; font-size: 16px; white-space: nowrap;
+  }
+  .selector-box select {
+    flex: 1; font-size: 18px; padding: 8px 12px;
+    border: 2px solid #B83B9E; border-radius: 8px;
+    background: #fff; color: #4B1E78; font-weight: 500;
+    outline: none;
+  }
+
+  /* Rating row */
+  .ratings {
+    display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;
+    margin-top: 10px;
+  }
+  .rating-card {
+    background: linear-gradient(180deg, #B8E6FF 0%, #A0D8F5 100%);
+    border-radius: 14px;
+    width: 140px; height: 170px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.18);
+    position: relative;
+  }
+  .rating-card::after {
+    content: ''; position: absolute; bottom: -8px; left: 28px;
+    width: 0; height: 0;
+    border-left: 12px solid transparent;
+    border-right: 12px solid transparent;
+    border-top: 10px solid #A0D8F5;
+  }
+  .rating-card:hover, .rating-card:active {
+    transform: translateY(-6px) scale(1.04);
+    box-shadow: 0 10px 22px rgba(0,0,0,0.32);
+  }
+  .emoji {
+    width: 86px; height: 86px; border-radius: 50%;
+    background: #FFE94A;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 56px; line-height: 1;
+    box-shadow: inset 0 -6px 0 rgba(0,0,0,0.08);
+  }
+  .label {
+    margin-top: 12px; color: #1B3A5C; font-weight: 600; font-size: 17px;
+  }
+
+  /* Footer */
+  .footer {
+    position: absolute; bottom: 18px; left: 0; right: 0;
+    text-align: center; font-size: 13px; opacity: 0.85;
+    letter-spacing: 0.6px;
+  }
+  .touchless-bar {
+    position: absolute; bottom: 56px; left: 50%; transform: translateX(-50%);
+    background: linear-gradient(90deg, #FF8A00 0%, #E0245A 100%);
+    color: #fff; padding: 10px 28px; border-radius: 999px;
+    font-weight: 700; letter-spacing: 1px; font-size: 14px;
+    display: flex; align-items: center; gap: 10px;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.25);
+  }
+  .touchless-bar .icon {
+    background: #fff; color: #E0245A;
+    width: 28px; height: 28px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 900;
+  }
+
+  /* Thank-you overlay */
+  .thanks {
+    position: fixed; inset: 0; display: none;
+    align-items: center; justify-content: center; flex-direction: column;
+    background: linear-gradient(135deg, #4B1E78 0%, #B83B9E 100%);
+    text-align: center; padding: 40px;
+    animation: fadeIn 0.4s ease;
+  }
+  .thanks.show { display: flex; }
+  .thanks .check {
+    font-size: 120px; color: #6FFFB0; margin-bottom: 20px;
+    animation: pop 0.5s ease;
+  }
+  .thanks h1 { font-size: 56px; margin: 0 0 16px 0; font-weight: 600; }
+  .thanks p  { font-size: 28px; opacity: 0.9; margin: 0; }
+  .thanks .small { font-size: 16px; margin-top: 24px; opacity: 0.7; }
+  @keyframes fadeIn { from {opacity:0;} to {opacity:1;} }
+  @keyframes pop { 0%{transform:scale(0);} 70%{transform:scale(1.2);} 100%{transform:scale(1);} }
+
+  /* Settings - VISIBLE gear icon (bottom-left, semi-transparent) */
+  .settings-btn {
+    position: fixed; bottom: 14px; left: 14px;
+    width: 44px; height: 44px; border-radius: 50%;
+    background: rgba(255,255,255,0.18);
+    color: #fff; font-size: 22px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; border: 1px solid rgba(255,255,255,0.3);
+    transition: all 0.15s ease; z-index: 50;
+    backdrop-filter: blur(4px);
+  }
+  .settings-btn:hover { background: rgba(255,255,255,0.35); transform: rotate(45deg); }
+  .settings-modal {
+    position: fixed; inset: 0; display: none; z-index: 100;
+    background: rgba(0,0,0,0.6); align-items: center; justify-content: center;
+  }
+  .settings-modal.show { display: flex; }
+  .settings-modal .panel {
+    background: #fff; color: #333; padding: 28px; border-radius: 16px;
+    width: 90%; max-width: 520px;
+  }
+  .settings-modal h2 { margin-top: 0; color: #4B1E78; }
+  .settings-modal label { display: block; margin: 14px 0 6px 0; font-weight: 600; }
+  .settings-modal input, .settings-modal textarea {
+    width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 14px;
+  }
+  .settings-modal .actions {
+    display: flex; gap: 10px; margin-top: 20px; justify-content: flex-end;
+  }
+  .settings-modal button {
+    padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer;
+    font-weight: 600;
+  }
+  .btn-save { background: #4B1E78; color: #fff; }
+  .btn-cancel { background: #eee; color: #333; }
+
+  /* Status pill */
+  .status-pill {
+    position: absolute; top: 12px; right: 16px;
+    font-size: 11px; padding: 4px 10px; border-radius: 20px;
+    background: rgba(255,255,255,0.15); letter-spacing: 0.5px;
+  }
+  .status-pill.online { background: rgba(80,220,140,0.3); }
+  .status-pill.offline { background: rgba(255,160,0,0.3); }
+
+  @media (max-width: 800px) {
+    .greeting { font-size: 34px; }
+    .prompt { font-size: 22px; }
+    .rating-card { width: 110px; height: 145px; }
+    .emoji { width: 70px; height: 70px; font-size: 44px; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- visible settings gear (bottom-left). Click → PIN prompt -->
+  <div class="settings-btn" id="settingsBtn" title="ตั้งค่า (PIN required)">⚙</div>
+  <div class="status-pill" id="statusPill">●</div>
+
+  <div class="top-bar">
+    <span class="admin-tag" id="topAdmin">Sale Admin Desk</span>
+    <span class="brand">MASTERPIECE CROCHET</span>
+  </div>
+
+  <div class="header">
+    <h1 class="greeting" id="greetingText">Good Day!</h1>
+    <p class="prompt">กรุณาให้คะแนนการบริการของ <span class="highlight" id="adminInline">ทีม Sale Admin</span></p>
+  </div>
+
+  <div class="selector-box">
+    <label for="adminSelect">เจ้าหน้าที่ผู้ให้บริการ:</label>
+    <select id="adminSelect">
+      <option value="">-- เลือกชื่อ --</option>
+    </select>
+  </div>
+
+  <div class="ratings">
+    <div class="rating-card" data-score="5" data-label="Excellent">
+      <div class="emoji">😄</div><div class="label">Excellent</div>
+    </div>
+    <div class="rating-card" data-score="4" data-label="Very Good">
+      <div class="emoji">😊</div><div class="label">Very Good</div>
+    </div>
+    <div class="rating-card" data-score="3" data-label="Good">
+      <div class="emoji">😐</div><div class="label">Good</div>
+    </div>
+    <div class="rating-card" data-score="2" data-label="Poor">
+      <div class="emoji">🙁</div><div class="label">Poor</div>
+    </div>
+    <div class="rating-card" data-score="1" data-label="Very Poor">
+      <div class="emoji">😟</div><div class="label">Very Poor</div>
+    </div>
+  </div>
+
+  <div class="touchless-bar">
+    <span class="icon">👆</span> GO TOUCHLESS! แตะที่หน้าจอเพื่อเลือก
+  </div>
+
+  <div class="footer">หน้าจอนี้ถูกทำความสะอาดเป็นประจำ • This screen is sanitised regularly</div>
+
+  <!-- Thank you overlay -->
+  <div class="thanks" id="thanksOverlay">
+    <div class="check">✓</div>
+    <h1>ขอบคุณสำหรับคะแนน!</h1>
+    <p id="thanksMsg">เราจะนำไปปรับปรุงการบริการให้ดียิ่งขึ้น</p>
+    <p class="small">หน้าจอจะกลับสู่หน้าหลักภายใน <span id="countdown">5</span> วินาที</p>
+  </div>
+
+  <!-- Settings panel -->
+  <div class="settings-modal" id="settingsModal">
+    <div class="panel">
+      <h2>⚙️ Kiosk Settings</h2>
+
+      <label>Sale Admin (1 ชื่อต่อบรรทัด) <span style="color:#888;font-weight:400;">— ใส่รายชื่อพนักงานที่จะให้ลูกค้าเลือก</span></label>
+      <textarea id="cfgAdmins" rows="6" placeholder="เช่น&#10;คุณสมหญิง&#10;คุณสมชาย&#10;คุณวิรัตน์"></textarea>
+
+      <label>Default Sale Admin (ชื่อประจำเครื่องนี้) <span style="color:#888;font-weight:400;">— เว้นว่างได้ ถ้าโต๊ะนี้มีหลายคน</span></label>
+      <input type="text" id="cfgDefault" placeholder="เช่น คุณสมหญิง" />
+
+      <label>Power Automate Flow URL (HTTP Trigger) <span style="color:#888;font-weight:400;">— เว้นว่างได้ ระบบจะ Queue ไว้ใน Browser</span></label>
+      <input type="text" id="cfgWebhook" placeholder="https://prod-xx.westus.logic.azure.com:443/workflows/..." />
+
+      <label>Desk / Location</label>
+      <input type="text" id="cfgDesk" placeholder="เช่น Sale Admin Desk #1" />
+
+      <label>Admin PIN (รหัสผ่านเข้าหน้านี้) <span style="color:#888;font-weight:400;">— Default = 1234</span></label>
+      <input type="password" id="cfgPin" placeholder="1234" autocomplete="new-password" />
+
+      <div class="actions">
+        <button class="btn-cancel" onclick="closeSettings()">Cancel</button>
+        <button class="btn-save" onclick="saveSettings()">Save</button>
+      </div>
+      <p style="margin-top:14px;font-size:12px;color:#888;">
+        💡 ทางลัดเปิดหน้านี้: คลิกปุ่ม ⚙ มุมล่างซ้าย, กด <b>Ctrl+Shift+S</b> บนคีย์บอร์ด, หรือคลิกที่ logo "MASTERPIECE CROCHET" 3 ครั้งติดกัน
+      </p>
+    </div>
+  </div>
+
+  <!-- PIN prompt -->
+  <div class="settings-modal" id="pinModal">
+    <div class="panel" style="max-width:380px;">
+      <h2>🔒 ใส่ PIN เพื่อเข้า Settings</h2>
+      <p style="color:#666;margin:8px 0 14px 0;font-size:14px;">PIN เริ่มต้นคือ <b>1234</b> (เปลี่ยนได้ในหน้า Settings)</p>
+      <input type="password" id="pinInput" placeholder="••••" maxlength="8"
+             style="font-size:24px;text-align:center;letter-spacing:8px;" />
+      <div class="actions">
+        <button class="btn-cancel" onclick="closePin()">Cancel</button>
+        <button class="btn-save" onclick="checkPin()">OK</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // ---------- Configuration (persisted in localStorage) ----------
+  const CFG_KEY = 'mc_kiosk_cfg_v1';
+  const QUEUE_KEY = 'mc_kiosk_queue_v1';
+
+  function loadCfg() {
+    try { return JSON.parse(localStorage.getItem(CFG_KEY)) || {}; }
+    catch(e) { return {}; }
+  }
+  function saveCfg(c) { localStorage.setItem(CFG_KEY, JSON.stringify(c)); }
+
+  let CFG = loadCfg();
+  if (!CFG.admins) CFG.admins = ['คุณสมหญิง', 'คุณสมชาย', 'คุณวิรัตน์'];
+  if (!CFG.desk)   CFG.desk   = 'Sale Admin Desk #1';
+
+  // ---------- Greeting (time-based) ----------
+  function setGreeting() {
+    const h = new Date().getHours();
+    let g = 'Good Day!';
+    if (h < 12) g = 'Good Morning!';
+    else if (h < 17) g = 'Good Afternoon!';
+    else g = 'Good Evening!';
+    document.getElementById('greetingText').textContent = g;
+  }
+  setGreeting();
+  setInterval(setGreeting, 60000);
+
+  // ---------- Populate admin dropdown ----------
+  function refreshAdmins() {
+    const sel = document.getElementById('adminSelect');
+    sel.innerHTML = '<option value="">-- เลือกชื่อ --</option>';
+    CFG.admins.forEach(name => {
+      const opt = document.createElement('option');
+      opt.value = name; opt.textContent = name;
+      sel.appendChild(opt);
+    });
+    if (CFG.default) sel.value = CFG.default;
+    document.getElementById('topAdmin').textContent = CFG.desk || 'Sale Admin Desk';
+    updateInline();
+  }
+  function updateInline() {
+    const v = document.getElementById('adminSelect').value;
+    document.getElementById('adminInline').textContent = v || 'ทีม Sale Admin';
+  }
+  document.getElementById('adminSelect').addEventListener('change', updateInline);
+  refreshAdmins();
+
+  // ---------- Rating click ----------
+  document.querySelectorAll('.rating-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const score = parseInt(card.dataset.score);
+      const label = card.dataset.label;
+      const admin = document.getElementById('adminSelect').value;
+      if (!admin) {
+        alert('กรุณาเลือกชื่อเจ้าหน้าที่ผู้ให้บริการก่อนค่ะ');
+        return;
+      }
+      submit({ score, label, admin });
+    });
+  });
+
+  // ---------- Submit ----------
+  function submit(r) {
+    const payload = {
+      timestamp: new Date().toISOString(),
+      desk: CFG.desk || 'Unknown',
+      saleAdmin: r.admin,
+      score: r.score,
+      rating: r.label,
+      device: navigator.userAgent.substring(0, 80)
+    };
+    sendOrQueue(payload);
+    showThanks(r);
+  }
+
+  function postWithTimeout(url, payload, ms = 8000) {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), ms);
+    return fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: ctrl.signal
+    }).finally(() => clearTimeout(t));
+  }
+
+  async function sendOrQueue(payload) {
+    if (!CFG.webhook) {
+      queueLocal(payload);
+      return;
+    }
+    try {
+      const res = await postWithTimeout(CFG.webhook, payload);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      flushQueue();
+    } catch (err) {
+      console.warn('offline, queue locally', err);
+      queueLocal(payload);
+    }
+  }
+  function queueLocal(p) {
+    const q = JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]');
+    q.push(p);
+    localStorage.setItem(QUEUE_KEY, JSON.stringify(q));
+    updateStatus();
+  }
+  async function flushQueue() {
+    if (!CFG.webhook) return;
+    let q = JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]');
+    const remaining = [];
+    for (const p of q) {
+      try {
+        const res = await postWithTimeout(CFG.webhook, p);
+        if (!res.ok) throw new Error();
+      } catch(e) {
+        remaining.push(p);
+      }
+    }
+    localStorage.setItem(QUEUE_KEY, JSON.stringify(remaining));
+    updateStatus();
+  }
+  setInterval(flushQueue, 30000);
+
+  // ---------- Status indicator ----------
+  function updateStatus() {
+    const pill = document.getElementById('statusPill');
+    const queueLen = JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]').length;
+    if (!CFG.webhook) {
+      pill.textContent = '⚙ ยังไม่ตั้งค่า';
+      pill.className = 'status-pill offline';
+    } else if (queueLen > 0) {
+      pill.textContent = '↻ ค้างส่ง ' + queueLen;
+      pill.className = 'status-pill offline';
+    } else if (navigator.onLine) {
+      pill.textContent = '● Online';
+      pill.className = 'status-pill online';
+    } else {
+      pill.textContent = '● Offline';
+      pill.className = 'status-pill offline';
+    }
+  }
+  window.addEventListener('online', () => { updateStatus(); flushQueue(); });
+  window.addEventListener('offline', updateStatus);
+  updateStatus();
+  setInterval(updateStatus, 5000);
+
+  // ---------- Thank you ----------
+  function showThanks(r) {
+    const ov = document.getElementById('thanksOverlay');
+    const msg = document.getElementById('thanksMsg');
+    if (r.score >= 4) msg.textContent = 'ดีใจที่บริการของเราถูกใจคุณ! 💜';
+    else if (r.score === 3) msg.textContent = 'ขอบคุณค่ะ เราจะพัฒนาให้ดียิ่งขึ้น';
+    else msg.textContent = 'ขออภัยในความไม่สะดวก เราจะนำไปปรับปรุงทันที';
+    ov.classList.add('show');
+    let n = 5;
+    document.getElementById('countdown').textContent = n;
+    const t = setInterval(() => {
+      n--; document.getElementById('countdown').textContent = n;
+      if (n <= 0) { clearInterval(t); ov.classList.remove('show'); resetForm(); }
+    }, 1000);
+  }
+  function resetForm() {
+    if (!CFG.default) document.getElementById('adminSelect').value = '';
+    updateInline();
+  }
+
+  // ---------- Settings (3 ways to open: gear button / Ctrl+Shift+S / triple-click logo) ----------
+  if (!CFG.pin) CFG.pin = '1234';
+
+  // 1) Click visible gear button
+  document.getElementById('settingsBtn').addEventListener('click', requestPin);
+
+  // 2) Keyboard shortcut Ctrl+Shift+S (or Cmd+Shift+S on Mac)
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'S' || e.key === 's')) {
+      e.preventDefault();
+      requestPin();
+    }
+    if (e.key === 'Escape') { closePin(); closeSettings(); }
+  });
+
+  // 3) Triple-click on the brand logo
+  let brandClicks = 0, brandTimer = null;
+  document.querySelector('.brand').addEventListener('click', () => {
+    brandClicks++;
+    clearTimeout(brandTimer);
+    brandTimer = setTimeout(() => brandClicks = 0, 800);
+    if (brandClicks >= 3) { brandClicks = 0; requestPin(); }
+  });
+
+  // PIN prompt
+  function requestPin() {
+    document.getElementById('pinInput').value = '';
+    document.getElementById('pinModal').classList.add('show');
+    setTimeout(() => document.getElementById('pinInput').focus(), 100);
+  }
+  function closePin() {
+    document.getElementById('pinModal').classList.remove('show');
+  }
+  function checkPin() {
+    const v = document.getElementById('pinInput').value.trim();
+    if (v === (CFG.pin || '1234')) {
+      closePin();
+      openSettings();
+    } else {
+      alert('PIN ไม่ถูกต้อง');
+      document.getElementById('pinInput').value = '';
+    }
+  }
+  // press Enter in PIN box
+  document.getElementById('pinInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') checkPin();
+  });
+
+  function openSettings() {
+    document.getElementById('cfgAdmins').value = CFG.admins.join('\n');
+    document.getElementById('cfgDefault').value = CFG.default || '';
+    document.getElementById('cfgWebhook').value = CFG.webhook || '';
+    document.getElementById('cfgDesk').value = CFG.desk || '';
+    document.getElementById('cfgPin').value = CFG.pin || '1234';
+    document.getElementById('settingsModal').classList.add('show');
+  }
+  function closeSettings() {
+    document.getElementById('settingsModal').classList.remove('show');
+  }
+  function saveSettings() {
+    CFG.admins = document.getElementById('cfgAdmins').value.split('\n').map(s=>s.trim()).filter(Boolean);
+    if (CFG.admins.length === 0) {
+      alert('กรุณาใส่รายชื่อ Sale Admin อย่างน้อย 1 ชื่อ');
+      return;
+    }
+    CFG.default = document.getElementById('cfgDefault').value.trim();
+    const webhookVal = document.getElementById('cfgWebhook').value.trim();
+    if (webhookVal && !/^https?:\/\//i.test(webhookVal)) {
+      alert('Webhook URL ต้องขึ้นต้นด้วย http:// หรือ https://');
+      return;
+    }
+    CFG.webhook = webhookVal;
+    CFG.desk    = document.getElementById('cfgDesk').value.trim() || 'Sale Admin Desk';
+    CFG.pin     = document.getElementById('cfgPin').value.trim() || '1234';
+    saveCfg(CFG);
+    refreshAdmins();
+    updateStatus();
+    closeSettings();
+    alert('✓ บันทึกการตั้งค่าเรียบร้อย');
+  }
+  window.closeSettings = closeSettings;
+  window.saveSettings  = saveSettings;
+  window.closePin      = closePin;
+  window.checkPin      = checkPin;
+
+  // ---------- Disable context menu / pinch zoom (kiosk hardening) ----------
+  document.addEventListener('contextmenu', e => e.preventDefault());
+  document.addEventListener('gesturestart', e => e.preventDefault());
+</script>
+</body>
+</html>
